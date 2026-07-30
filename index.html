@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laba — ҚР Ұлттық кітапханасы</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #3B3FD8;
+  --bg2:   #4348E8;
+  --light: rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.22);
+  --white: #FFFFFF;
+  --green: #C8FF00;
+  --card:  rgba(255,255,255,0.10);
+  --card-h:rgba(255,255,255,0.18);
+  --text:  rgba(255,255,255,0.92);
+  --muted: rgba(255,255,255,0.50);
+}
+* { margin:0; padding:0; box-sizing:border-box; scroll-behavior:smooth; }
+html { scroll-snap-type:y mandatory; overflow-y:scroll; }
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--white); }
+
+/* ── scrollbar ── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.25); border-radius:3px; }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  height:60px; padding:0 40px;
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(59,63,216,0.75);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.nav-logo { font-size:19px; font-weight:900; letter-spacing:-0.5px; }
+.nav-logo em { font-style:normal; color:var(--green); }
+.nav-dots { display:flex; gap:7px; align-items:center; }
+.nav-dot {
+  width:7px; height:7px; border-radius:50%;
+  background:rgba(255,255,255,0.25); cursor:pointer; transition:all 0.2s;
+}
+.nav-dot.on { background:var(--green); transform:scale(1.4); }
+.nav-pill {
+  font-size:11px; font-weight:700; letter-spacing:1.5px;
+  color:rgba(255,255,255,0.45); text-transform:uppercase;
+}
+
+/* ── FULL-SCREEN SECTION ── */
+.sec {
+  min-height:100vh; scroll-snap-align:start;
+  padding:80px 48px 48px;
+  display:flex; flex-direction:column; justify-content:center;
+  position:relative; overflow:hidden;
+}
+
+/* bg blobs */
+.sec::before,.sec::after {
+  content:''; position:absolute; border-radius:50%; pointer-events:none;
+  filter:blur(80px); opacity:0.35;
+}
+.sec::before { width:500px; height:500px; background:#5B6AFF; top:-100px; right:-100px; }
+.sec::after  { width:400px; height:400px; background:#8B5CF6; bottom:-80px; left:-60px; }
+
+/* ── LABEL ── */
+.label {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:20px; padding:5px 14px;
+  font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase;
+  color:rgba(255,255,255,0.85); width:fit-content; margin-bottom:20px;
+  backdrop-filter:blur(10px);
+}
+.label-num {
+  background:var(--green); color:#1A1A2E;
+  font-size:9px; font-weight:900; padding:2px 7px; border-radius:10px;
+}
+
+/* ── TITLE ── */
+.sec-title {
+  font-size:clamp(26px,4.5vw,58px); font-weight:900;
+  line-height:1.05; letter-spacing:-1.5px; margin-bottom:10px; max-width:760px;
+}
+.hi  { color:var(--green); }
+.hi2 { color:#A5B4FC; }
+.sec-sub {
+  font-size:13px; color:var(--muted); line-height:1.65;
+  margin-bottom:36px; max-width:560px;
+}
+
+/* ── BIG BG NUMBER ── */
+.bg-num {
+  position:absolute; right:-10px; bottom:-50px;
+  font-size:clamp(200px,28vw,360px); font-weight:900; line-height:1;
+  color:rgba(255,255,255,0.04); letter-spacing:-12px;
+  pointer-events:none; user-select:none; z-index:0;
+}
+
+/* ── GLASSMORPHISM ICON ── */
+.gi {
+  width:56px; height:56px; border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.35),rgba(255,255,255,0.10));
+  border:1px solid rgba(255,255,255,0.4);
+  box-shadow:0 8px 32px rgba(59,63,216,0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+  display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(10px);
+  flex-shrink:0;
+  position:relative; overflow:hidden;
+}
+.gi::before {
+  content:''; position:absolute;
+  top:-30%; left:-30%; width:70%; height:70%;
+  background:rgba(255,255,255,0.25); border-radius:50%;
+  filter:blur(8px);
+}
+.gi svg { position:relative; z-index:1; }
+
+/* ── STAT GRID ── */
+.sg { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; position:relative; z-index:1; }
+.sg-3 { grid-template-columns:repeat(3,1fr); }
+.sg-4 { grid-template-columns:repeat(4,1fr); }
+
+/* ── STAT CARD ── */
+.sc {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px; padding:22px 20px;
+  backdrop-filter:blur(16px);
+  transition:background 0.2s, transform 0.2s, box-shadow 0.2s;
+  position:relative; overflow:hidden;
+}
+.sc:hover {
+  background:var(--card-h);
+  transform:translateY(-3px);
+  box-shadow:0 16px 40px rgba(0,0,0,0.15);
+}
+.sc::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);
+}
+.sc.accent { background:rgba(200,255,0,0.12); border-color:rgba(200,255,0,0.4); }
+.sc.accent2 { background:rgba(165,180,252,0.12); border-color:rgba(165,180,252,0.35); }
+.sc.accent3 { background:rgba(255,100,120,0.1); border-color:rgba(255,100,120,0.3); }
+
+.sc-icon { margin-bottom:14px; }
+.sc-num {
+  font-size:34px; font-weight:900; letter-spacing:-1px;
+  color:var(--white); display:block; margin-bottom:4px; line-height:1;
+}
+.sc-label { font-size:12px; color:var(--muted); font-weight:500; margin-bottom:10px; line-height:1.4; }
+.sc-badge {
+  display:inline-block; font-size:10px; font-weight:800;
+  padding:3px 10px; border-radius:8px;
+}
+.b-green { background:var(--green); color:#1A1A2E; }
+.b-white { background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.25); }
+.b-red   { background:rgba(255,100,120,0.25); color:#FFB3BB; border:1px solid rgba(255,100,120,0.3); }
+
+/* ── TABLE ── */
+.tw { overflow-x:auto; border-radius:16px; border:1px solid var(--border); backdrop-filter:blur(12px); position:relative; z-index:1; }
+.dt { width:100%; border-collapse:collapse; font-size:12px; }
+.dt th {
+  background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.45);
+  font-weight:700; font-size:10px; letter-spacing:0.5px; text-transform:uppercase;
+  padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap;
+}
+.dt td {
+  padding:11px 14px; border-bottom:1px solid rgba(255,255,255,0.05);
+  color:rgba(255,255,255,0.8); line-height:1.4; vertical-align:top;
+}
+.dt tr:hover td { background:rgba(255,255,255,0.04); }
+.dt tr:last-child td { border-bottom:none; }
+.tb { font-weight:800; color:#fff; }
+.tg { color:var(--green); font-weight:700; }
+.tr { color:#FF9EB5; font-weight:700; }
+.tm { color:rgba(255,255,255,0.35); }
+.tt td { background:rgba(200,255,0,0.08)!important; font-weight:800; color:#fff!important; }
+
+/* ── TWO COL ── */
+.tc  { display:grid; grid-template-columns:1fr 1fr; gap:20px; position:relative; z-index:1; }
+.tc3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; position:relative; z-index:1; }
+
+/* ── BIG HIGHLIGHT ── */
+.big-h {
+  font-size:clamp(56px,9vw,120px); font-weight:900;
+  letter-spacing:-3px; line-height:1; color:var(--green); display:block;
+}
+
+/* ── DIVIDER ── */
+.div { height:1px; background:rgba(255,255,255,0.1); margin:24px 0; position:relative; z-index:1; }
+
+/* ── BUTTON ── */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Inter',sans-serif; font-size:13px; font-weight:800;
+  padding:13px 26px; border-radius:14px; border:none; cursor:pointer;
+  transition:all 0.15s; position:relative; z-index:1;
+}
+.btn-green { background:var(--green); color:#1A1A2E; }
+.btn-green:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(200,255,0,0.35); }
+.btn-ghost { background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.2); }
+.btn-ghost:hover { background:rgba(255,255,255,0.2); }
+
+/* ── SCROLL HINT ── */
+.sh {
+  position:absolute; bottom:24px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  font-size:9px; font-weight:800; letter-spacing:2.5px; color:rgba(255,255,255,0.2);
+  text-transform:uppercase; z-index:1;
+}
+.sa {
+  width:28px; height:28px; border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  animation:bop 1.8s ease-in-out infinite; font-size:12px;
+}
+@keyframes bop{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ── HERO ── */
+.hero-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; position:relative; z-index:1; }
+.hero-tag { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+.hero-title { font-size:clamp(38px,5.5vw,72px); font-weight:900; line-height:1.0; letter-spacing:-2px; margin-bottom:18px; }
+.hero-sub { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:30px; max-width:420px; }
+.hero-sg { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hs-num { font-size:28px; font-weight:900; letter-spacing:-0.5px; color:#fff; display:block; margin-bottom:4px; }
+.hs-lbl { font-size:11px; color:var(--muted); margin-bottom:8px; }
+
+/* ── MODAL ── */
+.mov { display:none; position:fixed; inset:0; z-index:500; background:rgba(20,22,100,0.8); backdrop-filter:blur(14px); overflow-y:auto; padding:40px 20px; }
+.mov.open { display:block; }
+.mbox { max-width:900px; margin:0 auto; background:rgba(60,65,220,0.92); border:1px solid rgba(255,255,255,0.2); border-radius:24px; overflow:hidden; animation:mIn .22s ease; backdrop-filter:blur(20px); }
+@keyframes mIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.mhd { background:rgba(255,255,255,0.1); padding:22px 28px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.mtg { font-size:10px; font-weight:800; color:rgba(255,255,255,0.4); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+.mti { font-size:16px; font-weight:800; color:#fff; line-height:1.35; }
+.mx { width:34px; height:34px; border-radius:10px; flex-shrink:0; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.mx:hover { background:rgba(255,255,255,0.25); }
+.mbd { padding:24px 28px; overflow-x:auto; }
+.mft { padding:14px 28px; background:rgba(0,0,0,0.15); border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.wm { font-size:11px; color:rgba(255,255,255,0.25); font-style:italic; }
+.dlr { display:flex; gap:8px; }
+.dlb { padding:8px 18px; border-radius:10px; border:none; font-size:12px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; }
+.dpdf { background:rgba(255,100,120,0.8); color:#fff; }
+.dcsv { background:var(--green); color:#1A1A2E; }
+
+/* ── ADMIN ── */
+.aov { display:none; position:fixed; inset:0; z-index:600; background:rgba(20,22,100,0.9); backdrop-filter:blur(18px); align-items:center; justify-content:center; }
+.aov.open { display:flex; }
+.abox { background:rgba(60,65,220,0.92); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:36px; width:360px; backdrop-filter:blur(20px); }
+.abox h3 { font-size:18px; font-weight:900; margin-bottom:6px; }
+.abox p { font-size:13px; color:var(--muted); margin-bottom:22px; }
+.af { margin-bottom:13px; }
+.af label { display:block; font-size:10px; font-weight:800; color:rgba(255,255,255,0.4); margin-bottom:5px; letter-spacing:1px; text-transform:uppercase; }
+.af input { width:100%; padding:12px 14px; background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.2); border-radius:10px; color:#fff; font-size:13px; font-family:'Inter',sans-serif; outline:none; }
+.af input:focus { border-color:var(--green); }
+.abtn { width:100%; padding:13px; border-radius:12px; border:none; background:var(--green); color:#1A1A2E; font-weight:900; font-size:14px; cursor:pointer; font-family:'Inter',sans-serif; margin-top:4px; }
+.acnc { width:100%; padding:11px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:var(--muted); font-size:13px; cursor:pointer; font-family:'Inter',sans-serif; margin-top:8px; }
+.aerr { color:#FF9EB5; font-size:12px; margin-top:8px; display:none; }
+
+/* footer */
+.foot { background:rgba(0,0,0,0.2); border-top:1px solid rgba(255,255,255,0.08); padding:32px 40px; text-align:center; scroll-snap-align:start; }
+.fl { font-size:20px; font-weight:900; margin-bottom:8px; }
+.fl em { font-style:normal; color:var(--green); }
+.ft { font-size:12px; color:rgba(255,255,255,0.3); margin-bottom:4px; }
+.fs { font-size:11px; color:rgba(255,255,255,0.15); font-style:italic; }
+.atg { margin-top:14px; display:inline-block; cursor:pointer; font-size:16px; letter-spacing:6px; color:rgba(255,255,255,0.1); user-select:none; }
+.atg:hover { color:rgba(255,255,255,0.35); }
+
+@media(max-width:768px){
+  .hero-grid,.tc,.tc3 { grid-template-columns:1fr; }
+  .sg,.sg-3,.sg-4 { grid-template-columns:1fr 1fr; }
+  .sec { padding:72px 18px 36px; }
+  nav { padding:0 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><em>La</em>ba</div>
+  <div class="nav-dots" id="navDots"></div>
+  <div class="nav-pill">2026 · ІІ тоқсан</div>
+</nav>
+
+<!-- ══ SVG ICON DEFS ══ -->
+<svg style="display:none">
+  <defs>
+    <!-- bar chart -->
+    <symbol id="ico-chart" viewBox="0 0 32 32"><rect x="3" y="18" width="6" height="11" rx="2" fill="white" opacity=".9"/><rect x="13" y="11" width="6" height="18" rx="2" fill="white" opacity=".9"/><rect x="23" y="6" width="6" height="23" rx="2" fill="white" opacity=".9"/><polyline points="3,18 16,11 29,6" stroke="rgba(200,255,0,.8)" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <!-- people -->
+    <symbol id="ico-people" viewBox="0 0 32 32"><circle cx="11" cy="9" r="5" fill="white" opacity=".9"/><path d="M1 27c0-5.5 4.5-10 10-10s10 4.5 10 10" fill="white" opacity=".7"/><circle cx="23" cy="10" r="4" fill="white" opacity=".6"/><path d="M27 27c0-4.4-2.7-8-6.5-9.5" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/></symbol>
+    <!-- book -->
+    <symbol id="ico-book" viewBox="0 0 32 32"><path d="M5 4h14a4 4 0 014 4v18H9a4 4 0 01-4-4V4z" fill="white" opacity=".85"/><path d="M23 26V8a4 4 0 014 4v14h-4z" fill="white" opacity=".5"/><line x1="9" y1="11" x2="19" y2="11" stroke="rgba(59,63,216,.6)" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="15" x2="16" y2="15" stroke="rgba(59,63,216,.6)" stroke-width="2" stroke-linecap="round"/></symbol>
+    <!-- doc list -->
+    <symbol id="ico-doc" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="white" opacity=".85"/><line x1="10" y1="10" x2="22" y2="10" stroke="rgba(59,63,216,.5)" stroke-width="2.5" stroke-linecap="round"/><line x1="10" y1="15" x2="22" y2="15" stroke="rgba(59,63,216,.5)" stroke-width="2.5" stroke-linecap="round"/><line x1="10" y1="20" x2="16" y2="20" stroke="rgba(59,63,216,.5)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <!-- globe -->
+    <symbol id="ico-globe" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="white" stroke-width="2.5" opacity=".85"/><ellipse cx="16" cy="16" rx="6" ry="13" fill="none" stroke="white" stroke-width="1.5" opacity=".6"/><line x1="3" y1="16" x2="29" y2="16" stroke="white" stroke-width="1.5" opacity=".5"/><line x1="16" y1="3" x2="16" y2="29" stroke="white" stroke-width="1.5" opacity=".5"/></symbol>
+    <!-- building -->
+    <symbol id="ico-building" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="23" rx="3" fill="white" opacity=".85"/><rect x="8" y="11" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="14" y="11" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="20" y="11" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="8" y="19" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="14" y="19" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="20" y="19" width="4" height="4" rx="1" fill="rgba(59,63,216,.5)"/><rect x="12" y="24" width="8" height="5" rx="1" fill="rgba(59,63,216,.5)"/></symbol>
+    <!-- printer -->
+    <symbol id="ico-print" viewBox="0 0 32 32"><rect x="6" y="13" width="20" height="12" rx="3" fill="white" opacity=".85"/><rect x="9" y="4" width="14" height="10" rx="2" fill="white" opacity=".6"/><rect x="9" y="21" width="14" height="8" rx="2" fill="white" opacity=".6"/><circle cx="23" cy="18" r="2" fill="rgba(59,63,216,.6)"/><line x1="10" y1="23" x2="22" y2="23" stroke="rgba(59,63,216,.5)" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="26" x2="18" y2="26" stroke="rgba(59,63,216,.5)" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <!-- scan restore -->
+    <symbol id="ico-scan" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="4" fill="none" stroke="white" stroke-width="2.5" opacity=".7"/><path d="M10 4v4M4 10h4M22 4v4M28 10h-4M10 28v-4M4 22h4M22 28v-4M28 22h-4" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity=".9"/><line x1="4" y1="16" x2="28" y2="16" stroke="rgba(200,255,0,.8)" stroke-width="2" opacity=".9"/></symbol>
+    <!-- download box -->
+    <symbol id="ico-download" viewBox="0 0 32 32"><rect x="4" y="20" width="24" height="8" rx="3" fill="white" opacity=".7"/><path d="M16 4v14M10 12l6 6 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></symbol>
+    <!-- language -->
+    <symbol id="ico-lang" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="white" stroke-width="2.5" opacity=".85"/><path d="M10 16c0-4 2.7-8 6-8s6 4 6 8-2.7 8-6 8-6-4-6-8z" fill="none" stroke="white" stroke-width="1.5" opacity=".6"/><line x1="3" y1="12" x2="29" y2="12" stroke="white" stroke-width="1.5" opacity=".5"/><line x1="3" y1="20" x2="29" y2="20" stroke="white" stroke-width="1.5" opacity=".5"/></symbol>
+    <!-- coin money -->
+    <symbol id="ico-money" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="white" opacity=".85"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(59,63,216,.7)">₸</text></symbol>
+    <!-- box stack -->
+    <symbol id="ico-stack" viewBox="0 0 32 32"><rect x="4" y="20" width="24" height="8" rx="3" fill="white" opacity=".85"/><rect x="6" y="12" width="20" height="8" rx="3" fill="white" opacity=".65"/><rect x="9" y="4" width="14" height="8" rx="3" fill="white" opacity=".45"/></symbol>
+    <!-- calendar check -->
+    <symbol id="ico-cal" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="4" fill="white" opacity=".85"/><line x1="3" y1="13" x2="29" y2="13" stroke="rgba(59,63,216,.4)" stroke-width="2"/><path d="M10 20l3.5 3.5L22 16" stroke="rgba(59,63,216,.7)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="9" y="3" width="4" height="6" rx="2" fill="rgba(59,63,216,.6)"/><rect x="19" y="3" width="4" height="6" rx="2" fill="rgba(59,63,216,.6)"/></symbol>
+    <!-- star event -->
+    <symbol id="ico-star" viewBox="0 0 32 32"><path d="M16 3l3.3 6.7 7.4 1.1-5.35 5.2 1.26 7.35L16 20l-6.62 3.4 1.26-7.35L5.3 10.8l7.4-1.1z" fill="white" opacity=".9"/><circle cx="16" cy="16" r="4" fill="rgba(59,63,216,.5)"/></symbol>
+    <!-- search doc -->
+    <symbol id="ico-search" viewBox="0 0 32 32"><rect x="4" y="3" width="18" height="24" rx="3" fill="white" opacity=".8"/><circle cx="22" cy="22" r="7" fill="white" opacity=".7" stroke="rgba(59,63,216,.2)" stroke-width="1"/><line x1="27" y1="27" x2="30" y2="30" stroke="rgba(59,63,216,.6)" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="22" r="4" fill="none" stroke="rgba(59,63,216,.6)" stroke-width="2"/><line x1="8" y1="9" x2="17" y2="9" stroke="rgba(59,63,216,.4)" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="13" x2="17" y2="13" stroke="rgba(59,63,216,.4)" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="sec" id="sec-0">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-tag">Laba—кітап және кітапхана аналитикасы</div>
+      <h1 class="hero-title">КІТАПХАНА<br><span style="color:var(--green)">АНАЛИТИКАСЫ</span></h1>
+      <p class="hero-sub">Деректер мен мәліметтерді Қазақстан Респбубликасының Ұлттық кітапханасы, Ғылыми-әдістемелік қызмет ұсынады</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-green" onclick="goSec(1)">Есептерді қарау <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="#1A1A2E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="hero-sg">
+      <div class="sc accent">
+        <div class="sc-icon"><div class="gi" style="width:48px;height:48px"><svg width="28" height="28"><use href="#ico-people"/></svg></div></div>
+        <span class="hs-num">524 436</span>
+        <div class="hs-lbl">Келушілер саны</div>
+        <span class="sc-badge b-green">↑ 102%</span>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><div class="gi" style="width:48px;height:48px"><svg width="28" height="28"><use href="#ico-book"/></svg></div></div>
+        <span class="hs-num">559 454</span>
+        <div class="hs-lbl">Кітап берілімі</div>
+        <span class="sc-badge b-green">↑ 105%</span>
+      </div>
+      <div class="sc">
+        <div class="sc-icon"><div class="gi" style="width:48px;height:48px"><svg width="28" height="28"><use href="#ico-cal"/></svg></div></div>
+        <span class="hs-num">17 217</span>
+        <div class="hs-lbl">Жаңа оқырмандар</div>
+        <span class="sc-badge b-green">↑ 169%</span>
+      </div>
+      <div class="sc accent2">
+        <div class="sc-icon"><div class="gi" style="width:48px;height:48px"><svg width="28" height="28"><use href="#ico-star"/></svg></div></div>
+        <span class="hs-num">152</span>
+        <div class="hs-lbl">Мәдени іс-шара</div>
+        <span class="sc-badge b-white">21 987 адам</span>
+      </div>
+    </div>
+  </div>
+  <div class="bg-num">00</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 1 ══ -->
+<section class="sec" id="sec-1">
+  <div class="label"><span class="label-num">01</span>НЕГІЗГІ БАҚЫЛАУ КӨРСЕТКІШТЕРІ</div>
+  <h2 class="sec-title">ІІ ТОҚСАН<br><span class="hi">НӘТИЖЕЛЕРІ</span></h2>
+  <p class="sec-sub">2026 жылғы ҚР Ұлттық кітапханасының жалпы бақылау көрсеткіштері</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-people"/></svg></div></div>
+      <span class="sc-num">524 436</span>
+      <div class="sc-label">Барлық келушілер саны</div>
+      <span class="sc-badge b-green">↑ 102% жоспардан</span>
+    </div>
+    <div class="sc accent2">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-book"/></svg></div></div>
+      <span class="sc-num">559 454</span>
+      <div class="sc-label">Кітап берілімі (дана)</div>
+      <span class="sc-badge b-white">↑ 105%</span>
+    </div>
+    <div class="sc accent">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-cal"/></svg></div></div>
+      <span class="sc-num">17 217</span>
+      <div class="sc-label">Жаңа тіркелген оқырман</div>
+      <span class="sc-badge b-green">↑ 169%</span>
+    </div>
+    <div class="sc">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-globe"/></svg></div></div>
+      <span class="sc-num">320 090</span>
+      <div class="sc-label">Виртуалды келушілер</div>
+      <span class="sc-badge b-white">↑ 100%</span>
+    </div>
+    <div class="sc">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-building"/></svg></div></div>
+      <span class="sc-num">204 346</span>
+      <div class="sc-label">Нақты келушілер</div>
+      <span class="sc-badge b-white">↑ 106%</span>
+    </div>
+    <div class="sc">
+      <div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-print"/></svg></div></div>
+      <span class="sc-num">144,05</span>
+      <div class="sc-label">Баспа қызметі (б.т.)</div>
+      <span class="sc-badge b-white">↑ 106%</span>
+    </div>
+  </div>
+  <div class="div"></div>
+  <div style="display:flex;gap:10px;z-index:1;position:relative">
+    <button class="btn btn-green" onclick="openModal(1)">Толық кестені қарау</button>
+    <button class="btn btn-ghost" onclick="goSec(2)">Келесі →</button>
+  </div>
+  <div class="bg-num">01</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 2 ══ -->
+<section class="sec" id="sec-2">
+  <div class="label"><span class="label-num">02</span>ОҚЫРМАН КЕЛІМІ</div>
+  <h2 class="sec-title">БӨЛІМ<br><span class="hi">БОЙЫНША КЕЛІМ</span></h2>
+  <p class="sec-sub">Бөлімдер + виртуалды келушілер бойынша толық нәтиже. Жоспар: 513 480.</p>
+  <div class="tc" style="margin-top:0">
+    <div>
+      <span class="big-h">422 341</span>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px;position:relative;z-index:1">І жарты жылдық нақты келім (жоспар: 406 530)</div>
+      <div class="div"></div>
+      <div class="sg" style="grid-template-columns:1fr 1fr">
+        <div class="sc accent">
+          <div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-chart"/></svg></div></div>
+          <span class="sc-num" style="font-size:24px">535%</span>
+          <div class="sc-label">Көрмелер қызметі ІІ тоқсан</div>
+          <span class="sc-badge b-green">Рекорд!</span>
+        </div>
+        <div class="sc accent2">
+          <div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-star"/></svg></div></div>
+          <span class="sc-num" style="font-size:24px">127%</span>
+          <div class="sc-label">Өнер бөліміне келді</div>
+          <span class="sc-badge b-white">↑ жоспардан</span>
+        </div>
+      </div>
+    </div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Бөлім</th><th>ІІ тоқ.жоспар</th><th>ІІ тоқ.есеп</th><th>%</th></tr></thead>
+        <tbody>
+          <tr><td>Қазақстан кітаптары қызметі</td><td>47 700</td><td class="tb">48 307</td><td class="tg">101</td></tr>
+          <tr><td>Әлем әдебиеті қызметі</td><td>50 000</td><td class="tb">50 000</td><td class="tg">100</td></tr>
+          <tr><td>Анықтамалық-ақпараттық қызмет</td><td>32 000</td><td class="tb">32 762</td><td class="tg">102</td></tr>
+          <tr><td>Мерзімді басылымдар қызметі</td><td>45 350</td><td class="tb">48 380</td><td class="tg">107</td></tr>
+          <tr><td>Өнер бөлімі</td><td>7 500</td><td class="tb">9 520</td><td class="tg">127</td></tr>
+          <tr><td>Кітапханатану залы</td><td>4 550</td><td class="tb">4 650</td><td class="tg">102</td></tr>
+          <tr><td>Диссертация бөлімі</td><td>4 450</td><td class="tb">4 487</td><td class="tg">101</td></tr>
+          <tr><td>Сирек кітаптар мен қолжазбалар</td><td>900</td><td class="tb">885</td><td class="tr">98</td></tr>
+          <tr><td>Көрмелер және мәдени бағдарламалар</td><td>1 000</td><td class="tb">5 355</td><td class="tg">535</td></tr>
+          <tr><td class="tm">Виртуалды (сайт)</td><td class="tm">320 030</td><td class="tb">320 090</td><td class="tg">100</td></tr>
+          <tr class="tt"><td>БАРЛЫҒЫ</td><td>513 480</td><td>524 436</td><td>102</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="bg-num">02</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 3 ══ -->
+<section class="sec" id="sec-3">
+  <div class="label"><span class="label-num">03</span>КІТАП БЕРІЛІМІ</div>
+  <h2 class="sec-title"><span class="hi">559 454</span><br>КІТАП БЕРІЛДІ</h2>
+  <p class="sec-sub">Бөлімдер бойынша кітап берілімінің толық нәтижесі</p>
+  <div class="tc" style="margin-top:0">
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Бөлім</th><th>ІІ тоқ.жоспар</th><th>ІІ тоқ.есеп</th><th>%</th></tr></thead>
+        <tbody>
+          <tr><td>Қазақстан кітаптары қызметі</td><td>120 000</td><td class="tb">122 476</td><td class="tg">102</td></tr>
+          <tr><td>Әлем әдебиеті қызметі</td><td>101 650</td><td class="tb">101 650</td><td class="tg">100</td></tr>
+          <tr><td>Анықтамалық-ақпараттық қызмет</td><td>26 875</td><td class="tb">27 166</td><td class="tg">101</td></tr>
+          <tr><td>Мерзімді басылымдар қызметі</td><td>245 000</td><td class="tb">266 589</td><td class="tg">108</td></tr>
+          <tr><td>Өнер бөлімі</td><td>13 000</td><td class="tb">13 106</td><td class="tg">100</td></tr>
+          <tr><td>Кітапханатану залы</td><td>11 360</td><td class="tb">11 360</td><td class="tg">100</td></tr>
+          <tr><td>Диссертация бөлімі</td><td>8 800</td><td class="tb">8 853</td><td class="tg">100</td></tr>
+          <tr><td>Сирек кітаптар мен қолжазбалар</td><td>4 500</td><td class="tb">4 470</td><td class="tr">99</td></tr>
+          <tr><td>Көрмелер және мәдени бағдарламалар</td><td>1 800</td><td class="tb">3 784</td><td class="tg">210</td></tr>
+          <tr class="tt"><td>БАРЛЫҒЫ</td><td>532 985</td><td>559 454</td><td>105</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="sg" style="grid-template-columns:1fr 1fr">
+        <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-chart"/></svg></div></div><span class="sc-num" style="font-size:26px">210%</span><div class="sc-label">Көрмелер бөлімі орындады</div><span class="sc-badge b-green">Ең жоғары</span></div>
+        <div class="sc accent2"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-chart"/></svg></div></div><span class="sc-num" style="font-size:26px">108%</span><div class="sc-label">Мерзімді басылымдар</div><span class="sc-badge b-white">↑ жоспардан</span></div>
+        <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-stack"/></svg></div></div><span class="sc-num" style="font-size:22px">1 168 531</span><div class="sc-label">І жарты жылдық берілім</div><span class="sc-badge b-white">↑ 104%</span></div>
+        <div class="sc accent3"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-search"/></svg></div></div><span class="sc-num" style="font-size:26px">99%</span><div class="sc-label">Сирек кітаптар бөлімі</div><span class="sc-badge b-red">— Жоспардан аз</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-num">03</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 4 ══ -->
+<section class="sec" id="sec-4">
+  <div class="label"><span class="label-num">04</span>ӘДЕБИЕТ БЕРІЛІМІ</div>
+  <h2 class="sec-title">ҚАЗАҚ ТІЛІНДЕ<br><span class="hi">334 281</span> ДАНА</h2>
+  <p class="sec-sub">Жалпы қордың 60%+ қазақ тілінде берілді. Барлығы: 559 454 дана.</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-lang"/></svg></div></div><span class="sc-num">334 281</span><div class="sc-label">Қазақ тіліндегі берілім</div><span class="sc-badge b-green">60%+</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">266 589</span><div class="sc-label">Мерзімді басылымдар берілімі</div><span class="sc-badge b-white">↑ 108%</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-book"/></svg></div></div><span class="sc-num">263 856</span><div class="sc-label">Кітаптар берілімі (дана)</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-scan"/></svg></div></div><span class="sc-num">1 337</span><div class="sc-label">Электрондық жеткізгіштер</div><span class="sc-badge b-white">дана</span></div>
+  </div>
+  <div class="div"></div>
+  <button class="btn btn-green" style="position:relative;z-index:1" onclick="openModal(4)">Толық кестені қарау</button>
+  <div class="bg-num">04</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 5 ══ -->
+<section class="sec" id="sec-5">
+  <div class="label"><span class="label-num">05</span>АНЫҚТАМАЛЫҚ ҚЫЗМЕТ — БӨЛІМШЕЛЕР</div>
+  <h2 class="sec-title"><span class="hi2">58 104</span><br>АНЫҚТАМА БЕРІЛДІ</h2>
+  <p class="sec-sub">11 бөлім бойынша анықтамалық-ақпараттық қызмет. Жоспар: 57 110.</p>
+  <div class="tc" style="margin-top:0">
+    <div>
+      <div class="sg" style="grid-template-columns:1fr 1fr">
+        <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-chart"/></svg></div></div><span class="sc-num" style="font-size:24px">187%</span><div class="sc-label">Ұлттық библиография қызметі</div><span class="sc-badge b-green">Рекорд</span></div>
+        <div class="sc accent2"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-star"/></svg></div></div><span class="sc-num" style="font-size:24px">183%</span><div class="sc-label">Көрмелер және мәдени</div><span class="sc-badge b-white">↑ жоспардан</span></div>
+        <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-doc"/></svg></div></div><span class="sc-num" style="font-size:22px">114 283</span><div class="sc-label">І жарты жылдық есеп</div><span class="sc-badge b-white">↑ 101%</span></div>
+        <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-chart"/></svg></div></div><span class="sc-num" style="font-size:22px">126%</span><div class="sc-label">Мерзімді басылымдар ІІ тоқсан</div><span class="sc-badge b-white">↑ жоспардан</span></div>
+      </div>
+    </div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Бөлім</th><th>ІІ тоқ.жоспар</th><th>ІІ тоқ.есеп</th><th>%</th></tr></thead>
+        <tbody>
+          <tr><td>Қазақстан кітаптары</td><td>7 500</td><td class="tb">7 575</td><td class="tg">101</td></tr>
+          <tr><td>Әлем әдебиеті</td><td>6 000</td><td class="tb">6 000</td><td class="tg">100</td></tr>
+          <tr><td>Анықтамалық-ақпараттық</td><td>26 575</td><td class="tb">26 597</td><td class="tg">100</td></tr>
+          <tr><td>Мерзімді басылымдар</td><td>2 800</td><td class="tb">3 521</td><td class="tg">126</td></tr>
+          <tr><td>Өнер бөлімі</td><td>1 815</td><td class="tb">1 884</td><td class="tg">104</td></tr>
+          <tr><td>Кітапханатану залы</td><td>645</td><td class="tb">647</td><td class="tg">100</td></tr>
+          <tr><td>Диссертация бөлімі</td><td>1 500</td><td class="tb">1 501</td><td class="tg">100</td></tr>
+          <tr><td>Сирек кітаптар</td><td>246</td><td class="tb">245</td><td class="tg">100</td></tr>
+          <tr><td>Көрмелер және мәдени</td><td>120</td><td class="tb">220</td><td class="tg">183</td></tr>
+          <tr><td>Оқырмандарды тіркеу</td><td>9 900</td><td class="tb">9 900</td><td class="tg">100</td></tr>
+          <tr><td>Ұлттық библиография</td><td>9</td><td class="tb">14</td><td class="tg">156</td></tr>
+          <tr class="tt"><td>БАРЛЫҒЫ</td><td>57 110</td><td>58 104</td><td>102</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="bg-num">05</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 6 ══ -->
+<section class="sec" id="sec-6">
+  <div class="label"><span class="label-num">06</span>АНЫҚТАМАЛЫҚ ҚЫЗМЕТ — ТОЛЫҚ</div>
+  <h2 class="sec-title">КЕҢЕСТЕР,<br><span class="hi">АНЫҚТАМАЛАР</span></h2>
+  <p class="sec-sub">Кеңестер, тақырыптық, библиографиялық, мекенжайлық, фактографиялық анықтамалар бойынша бөлу</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">44 584</span><div class="sc-label">Берілген кеңестер саны</div><span class="sc-badge b-green">барлық бөлімшелер</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-search"/></svg></div></div><span class="sc-num">10 377</span><div class="sc-label">Тақырыптық анықтамалар</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-building"/></svg></div></div><span class="sc-num">532</span><div class="sc-label">Мекенжайлық анықтамалар</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-print"/></svg></div></div><span class="sc-num">61</span><div class="sc-label">Жазбаша анықтамалар</div><span class="sc-badge b-white">дана</span></div>
+  </div>
+  <div class="div"></div>
+  <button class="btn btn-green" style="position:relative;z-index:1" onclick="openModal(6)">Толық кестені қарау</button>
+  <div class="bg-num">06</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 7 ══ -->
+<section class="sec" id="sec-7">
+  <div class="label"><span class="label-num">07</span>ЭЛЕКТРОНДЫҚ РЕСУРСТАР</div>
+  <h2 class="sec-title">ЭЛЕКТРОНДЫ<br><span class="hi">3 031</span> ЖАЗБА</h2>
+  <p class="sec-sub">Электрондық каталог, библиографиялық деректер қоры, толықмәтінді қор</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-stack"/></svg></div></div><span class="sc-num">3 031</span><div class="sc-label">Электрондық каталог жазбасы</div><span class="sc-badge b-green">жоспар: 1 938</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-chart"/></svg></div></div><span class="sc-num">10 442</span><div class="sc-label">«Қазақстан: өткені мен бүгіні»</div><span class="sc-badge b-white">жоспар: 7 900</span></div>
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-lang"/></svg></div></div><span class="sc-num">900</span><div class="sc-label">Қазақ тіліндегі каталог жазбасы</div><span class="sc-badge b-green">жоспар: 421</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">3 020</span><div class="sc-label">Толықмәтінді электронды құжат</div><span class="sc-badge b-white">280 333 бет</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-scan"/></svg></div></div><span class="sc-num">220</span><div class="sc-label">Марфуға Айтқожина дерекқоры</div><span class="sc-badge b-white">жоспар: 200</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-download"/></svg></div></div><span class="sc-num">165</span><div class="sc-label">Ретроконверсия жазбасы</div><span class="sc-badge b-white">жоспар: 150</span></div>
+  </div>
+  <div class="bg-num">07</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 8 ══ -->
+<section class="sec" id="sec-8">
+  <div class="label"><span class="label-num">08</span>ЖИЫНТЫҚ БАСПА ЕСЕБІ</div>
+  <h2 class="sec-title"><span class="hi">144,05</span><br>БАСПА ТАБАҒЫ</h2>
+  <p class="sec-sub">10 басылым атауы · 11 шығарылым · 460 дана таралым · орындалуы: 106%</p>
+  <div class="tc" style="margin-top:0">
+    <div class="sg" style="grid-template-columns:1fr 1fr">
+      <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-book"/></svg></div></div><span class="sc-num" style="font-size:28px">10</span><div class="sc-label">Басылым атауы</div><span class="sc-badge b-green">дана</span></div>
+      <div class="sc accent2"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-doc"/></svg></div></div><span class="sc-num" style="font-size:28px">460</span><div class="sc-label">Жалпы таралым</div><span class="sc-badge b-white">дана</span></div>
+      <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-print"/></svg></div></div><span class="sc-num" style="font-size:28px">144,05</span><div class="sc-label">Баспа табақтары (б.т.)</div><span class="sc-badge b-white">жоспар: 135,5</span></div>
+      <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-stack"/></svg></div></div><span class="sc-num" style="font-size:28px">11</span><div class="sc-label">Шығарылым саны</div><span class="sc-badge b-white">дана</span></div>
+    </div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Басылым атауы</th><th>Тілі</th><th>б.т.</th><th>Таралым</th></tr></thead>
+        <tbody>
+          <tr><td>«Жұмекен Нәжімеденов»: библ.көрсеткіш</td><td>қаз/орыс</td><td>12,8</td><td>30</td></tr>
+          <tr><td>«Қабдеш Жұмаділов»: библ.көрсеткіш</td><td>қаз/орыс</td><td>12,0</td><td>50</td></tr>
+          <tr><td>«Назира Дәулетова»: библ.көрсеткіш</td><td>қаз/орыс</td><td>6,1</td><td>30</td></tr>
+          <tr><td>«Ермахан Шайхыұлы»: библ.көрсеткіш</td><td>қаз/орыс</td><td>12,5</td><td>50</td></tr>
+          <tr><td>«ҚР 2026 жылы аталатын күндер»</td><td>қаз/орыс</td><td>12,5</td><td>50</td></tr>
+          <tr><td>«Қазақстандағы кітапхана ісінің тарихы»</td><td>қаз/орыс</td><td>9,1</td><td>20</td></tr>
+          <tr><td>«Ұлттық кітап жолы»</td><td>қаз/орыс</td><td>13,7</td><td>50</td></tr>
+          <tr><td>«Ұлттық библиографияны дамыту» материалдары</td><td>қаз/орыс/ағыл</td><td>19,6</td><td>50</td></tr>
+          <tr><td>«Қазақстан кітапханалары: 2025»</td><td>қаз/орыс</td><td>5,7</td><td>50</td></tr>
+          <tr><td>«Новая литература о Казахстане» №1,№2</td><td>қаз</td><td>36,8</td><td>80</td></tr>
+          <tr class="tt"><td>БАРЛЫҒЫ</td><td></td><td>144,05</td><td>460</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="bg-num">08</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 9 ══ -->
+<section class="sec" id="sec-9">
+  <div class="label"><span class="label-num">09</span>СИРЕК КІТАПТАР · КОНСЕРВАЦИЯ</div>
+  <h2 class="sec-title">ЦИФРЛАНДЫ:<br><span class="hi">3 614</span> ҚҰЖАТ</h2>
+  <p class="sec-sub">Сирек кітаптар мен қолжазбаларды қалпына келтіру және цифрлау бойынша жылдық жұмыс</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-scan"/></svg></div></div><span class="sc-num">277</span><div class="sc-label">Қалпына келтірілген құжат (жыл бойы)</div><span class="sc-badge b-green">17 қолжазба</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-download"/></svg></div></div><span class="sc-num">3 614</span><div class="sc-label">Цифрланған құжат (жыл бойы)</div><span class="sc-badge b-white">188 қолжазба</span></div>
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">3 296</span><div class="sc-label">Газет нөмірі цифрланды</div><span class="sc-badge b-green">жыл бойы</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-chart"/></svg></div></div><span class="sc-num">147%</span><div class="sc-label">ІІ тоқсан қалпына келтіру орындауы</div><span class="sc-badge b-white">81 / жоспар 55</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-print"/></svg></div></div><span class="sc-num">253</span><div class="sc-label">Газет нөмірі цифрланды (ІІ тоқсан)</div><span class="sc-badge b-white">972 бет · 2,4 Гб</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-book"/></svg></div></div><span class="sc-num">22</span><div class="sc-label">Қолжазба цифрланды (ІІ тоқсан)</div><span class="sc-badge b-white">3 688 бет · 1,14 Гб</span></div>
+  </div>
+  <div class="bg-num">09</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 10 ══ -->
+<section class="sec" id="sec-10">
+  <div class="label"><span class="label-num">10</span>ҚОРДЫ ТОЛЫҚТЫРУ — ТҮСУ КӨЗДЕРІ</div>
+  <h2 class="sec-title">КЕЛІП ТҮСТІ<br><span class="hi">13 154</span> ДАНА</h2>
+  <p class="sec-sub">Отандық, ТМД, шетел басылымдары бойынша қорды толықтыру нәтижесі</p>
+  <div class="tc3" style="margin-bottom:14px">
+    <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-lang"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Отандық басылымдар</div><span class="sc-num">11 430</span><div class="sc-label">дана (жоспар: 10 781)</div><span class="sc-badge b-green">↑ 106%</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-globe"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">ТМД елдерінің басылымдары</div><span class="sc-num">794</span><div class="sc-label">дана (жоспар: 761)</div><span class="sc-badge b-white">↑ 104%</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-download"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Шетел басылымдары</div><span class="sc-num">930</span><div class="sc-label">дана (жоспар: 672)</div><span class="sc-badge b-white">↑ 138%</span></div>
+  </div>
+  <div class="sg sg-4" style="position:relative;z-index:1">
+    <div class="sc"><div class="sc-icon"><div class="gi" style="width:40px;height:40px"><svg width="24" height="24"><use href="#ico-book"/></svg></div></div><span class="sc-num" style="font-size:22px">3 049</span><div class="sc-label">Кітаптар (дана)</div></div>
+    <div class="sc"><div class="sc-icon"><div class="gi" style="width:40px;height:40px"><svg width="24" height="24"><use href="#ico-doc"/></svg></div></div><span class="sc-num" style="font-size:22px">6 377</span><div class="sc-label">Газет нөмірі (дана)</div></div>
+    <div class="sc"><div class="sc-icon"><div class="gi" style="width:40px;height:40px"><svg width="24" height="24"><use href="#ico-print"/></svg></div></div><span class="sc-num" style="font-size:22px">1 066</span><div class="sc-label">Журнал (дана)</div></div>
+    <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:40px;height:40px"><svg width="24" height="24"><use href="#ico-stack"/></svg></div></div><span class="sc-num" style="font-size:22px">3 616</span><div class="sc-label">Барлық аталым</div><span class="sc-badge b-green">↑ жоспардан</span></div>
+  </div>
+  <div class="bg-num">10</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 11 ══ -->
+<section class="sec" id="sec-11">
+  <div class="label"><span class="label-num">11</span>ТІЛ БОЙЫНША БАҚЫЛАУ КӨРСЕТКІШТЕРІ</div>
+  <h2 class="sec-title">ҚАЗАҚ ТІЛІНДЕ<br><span class="hi">1 381</span> АТАЛЫМ</h2>
+  <p class="sec-sub">ІІ тоқсанда түскен 3 616 аталым 4 тіл бойынша. Барлығы 13 154 дана.</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-lang"/></svg></div></div><span class="sc-num">1 381</span><div class="sc-label">Қазақ тілінде (аталым)</div><span class="sc-badge b-green">7 319 дана</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">1 056</span><div class="sc-label">Орыс тілінде (аталым)</div><span class="sc-badge b-white">4 299 дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-globe"/></svg></div></div><span class="sc-num">851</span><div class="sc-label">Шет ел тілдерінде (аталым)</div><span class="sc-badge b-white">930 дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-stack"/></svg></div></div><span class="sc-num">328</span><div class="sc-label">Басқа ұлттар тілдерінде</div><span class="sc-badge b-white">606 дана</span></div>
+  </div>
+  <div class="div"></div>
+  <button class="btn btn-green" style="position:relative;z-index:1" onclick="openModal(11)">Толық кестені қарау</button>
+  <div class="bg-num">11</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 12 ══ -->
+<section class="sec" id="sec-12">
+  <div class="label"><span class="label-num">12</span>ҚАРЖЫЛЫҚ ЕСЕП — ҚОРДЫ ТОЛЫҚТЫРУ</div>
+  <h2 class="sec-title">ЖҰМСАЛДЫ<br><span class="hi">7 392 250</span> ТГ.</h2>
+  <p class="sec-sub">Отандық, ТМД, шетел басылымдарына жұмсалған қаражат. + 1 326 411 тг. мерзімді жазылым.</p>
+  <div class="tc3" style="margin-bottom:0">
+    <div class="sc accent"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-money"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Отандық</div><span class="sc-num" style="font-size:20px">4 035 440</span><div class="sc-label">теңге (құжаттар)</div><span class="sc-badge b-green">+ 671 439 тг. жазылу</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-money"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">ТМД</div><span class="sc-num" style="font-size:20px">55 440</span><div class="sc-label">теңге (құжаттар)</div><span class="sc-badge b-white">+ 649 533 тг. жазылу</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi" style="width:44px;height:44px"><svg width="26" height="26"><use href="#ico-money"/></svg></div></div><div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Шетел</div><span class="sc-num" style="font-size:20px">3 301 370</span><div class="sc-label">теңге (құжаттар)</div><span class="sc-badge b-white">+ 5 439 тг. жазылу</span></div>
+  </div>
+  <div class="div"></div>
+  <button class="btn btn-green" style="position:relative;z-index:1" onclick="openModal(12)">Толық кестені қарау</button>
+  <div class="bg-num">12</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 13 ══ -->
+<section class="sec" id="sec-13">
+  <div class="label"><span class="label-num">13</span>ҚОРҒА ТҮСКЕН ҚҰЖАТТАР — ТҮРЛЕРІ</div>
+  <h2 class="sec-title">ЖАЛПЫ<br><span class="hi">3 616</span> АТАЛЫМ</h2>
+  <p class="sec-sub">ІІ тоқсанда қорға түскен құжаттардың түрлері мен типтері бойынша толық есеп</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-book"/></svg></div></div><span class="sc-num">1 679</span><div class="sc-label">Кітаптар</div><span class="sc-badge b-green">3 049 дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">383</span><div class="sc-label">Газеттер</div><span class="sc-badge b-white">6 377/450 дана</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-print"/></svg></div></div><span class="sc-num">289</span><div class="sc-label">Журналдар</div><span class="sc-badge b-white">1 066/481 дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-search"/></svg></div></div><span class="sc-num">260</span><div class="sc-label">Диссертациялар</div><span class="sc-badge b-white">260 дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-scan"/></svg></div></div><span class="sc-num">278</span><div class="sc-label">Сандық кітаптар</div><span class="sc-badge b-white">278 дана</span></div>
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-stack"/></svg></div></div><span class="sc-num">360</span><div class="sc-label">Авторефераттар</div><span class="sc-badge b-green">360 дана</span></div>
+  </div>
+  <div class="bg-num">13</div>
+  <div class="sh"><div class="sa">↓</div>SCROLL</div>
+</section>
+
+<!-- ══ 14 ══ -->
+<section class="sec" id="sec-14">
+  <div class="label"><span class="label-num">14</span>МӘДЕНИ-КӨПШІЛІК ІС-ШАРАЛАР</div>
+  <h2 class="sec-title"><span class="hi">152</span> ІС-ШАРА<br>ОРЫНДАЛДЫ</h2>
+  <p class="sec-sub">ІІ тоқсанда өткізілген мәдени-көпшілік іс-шаралар жиынтығы. Барлық қатысушылар: 21 987 адам.</p>
+  <div class="sg" style="position:relative;z-index:1">
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-star"/></svg></div></div><span class="sc-num">152</span><div class="sc-label">Барлық іс-шара (ІІ тоқсан)</div><span class="sc-badge b-green">жоспардан тыс: 45</span></div>
+    <div class="sc accent2"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-people"/></svg></div></div><span class="sc-num">21 987</span><div class="sc-label">Барлық қатысушылар</div><span class="sc-badge b-white">адам</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-book"/></svg></div></div><span class="sc-num">49</span><div class="sc-label">Кітап көрмелері</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-doc"/></svg></div></div><span class="sc-num">17</span><div class="sc-label">Кітап таныстырылымдары</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-cal"/></svg></div></div><span class="sc-num">14</span><div class="sc-label">Конференциялар, дөңгелек үстелдер</div><span class="sc-badge b-white">дана</span></div>
+    <div class="sc accent"><div class="sc-icon"><div class="gi"><svg width="32" height="32"><use href="#ico-chart"/></svg></div></div><span class="sc-num">2 224</span><div class="sc-label">Жаңа әдебиеттер көрмесі (тұрақты)</div><span class="sc-badge b-green">қатысушы</span></div>
+  </div>
+  <div class="bg-num">14</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="fl"><em>La</em>ba</div>
+  <p class="ft">Laba — Кітап және кітапхана аналитикасы платформасы</p>
+  <p class="fs">Деректерді Laba платформасы ұсынады · ҚР Ұлттық кітапханасы, Ғылыми-әдістемелік қызмет</p>
+  <div class="atg" id="admToggle">***</div>
+</footer>
+
+<!-- MODAL -->
+<div class="mov" id="mOv" onclick="cMod(event)">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <div class="mhd"><div><div class="mtg" id="mTag"></div><div class="mti" id="mTitle"></div></div><button class="mx" onclick="cMod()">✕</button></div>
+    <div class="mbd" id="mBd"></div>
+    <div class="mft"><span class="wm">* Деректерді Laba платформасы ұсынады</span><div class="dlr"><button class="dlb dpdf" onclick="dlPDF()">↓ PDF</button><button class="dlb dcsv" onclick="dlCSV()">↓ CSV</button></div></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="aov" id="admOv">
+  <div class="abox">
+    <h3>🔐 Әкімші кіруі</h3>
+    <p>Деректерді өзгерту үшін жүйеге кіріңіз</p>
+    <div class="af"><label>Логин</label><input type="text" id="aU" placeholder="admin"/></div>
+    <div class="af"><label>Құпия сөз</label><input type="password" id="aP" placeholder="••••••••"/></div>
+    <div class="aerr" id="aErr">Логин немесе құпия сөз қате</div>
+    <button class="abtn" onclick="aLogin()">Кіру</button>
+    <button class="acnc" onclick="closeAdm()">Бас тарту</button>
+  </div>
+</div>
+
+<script>
+// NAV DOTS
+const dots=document.getElementById('navDots');
+for(let i=0;i<15;i++){const d=document.createElement('div');d.className='nav-dot';d.onclick=()=>goSec(i);dots.appendChild(d);}
+function goSec(n){const el=document.getElementById('sec-'+n);if(el)el.scrollIntoView({behavior:'smooth'});}
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){const n=parseInt(x.target.id.replace('sec-',''));document.querySelectorAll('.nav-dot').forEach((d,i)=>d.classList.toggle('on',i===n));}});},{threshold:0.5});
+document.querySelectorAll('.sec').forEach(s=>obs.observe(s));
+
+// MODAL DATA
+const mdata={
+  1:{tag:'ЕСЕП 01',title:'2026 жылғы ІІ тоқсандағы негізгі бақылау көрсеткіштері',
+  html:`<table class="dt"><thead><tr><th>Жұмыс атауы</th><th>Өлшем</th><th>2026 жоспар</th><th>ІІ тоқ.жоспар</th><th>ІІ тоқ.есеп</th><th>%</th><th>І жарт.жоспар</th><th>І жарт.есеп</th><th>%</th></tr></thead><tbody>
+<tr><td class="tb">Оқырмандар саны</td><td>оқырман</td><td>85 569</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="tm">с.і. жаңа тіркелген</td><td>оқырман</td><td>21 000</td><td>5 000</td><td class="tb">9 268</td><td class="tg">186</td><td>10 200</td><td class="tb">17 217</td><td class="tg">169</td></tr>
+<tr><td class="tb">Келушілер саны</td><td>келім</td><td>1 802 150</td><td>513 480</td><td class="tb">524 436</td><td class="tg">102</td><td>961 610</td><td class="tb">977 581</td><td class="tg">102</td></tr>
+<tr><td class="tm">— нақты келушілер</td><td>келім</td><td>752 050</td><td>193 450</td><td>204 346</td><td class="tg">106</td><td>406 530</td><td>422 341</td><td class="tg">104</td></tr>
+<tr><td class="tm">— виртуалды (сайт)</td><td>келім</td><td>1 050 100</td><td>320 030</td><td>320 090</td><td class="tg">100</td><td>555 080</td><td>555 240</td><td class="tg">100</td></tr>
+<tr><td class="tb">Кітап беру</td><td>дана</td><td>2 072 600</td><td>532 985</td><td class="tb">559 454</td><td class="tg">105</td><td>1 124 695</td><td class="tb">1 168 531</td><td class="tg">104</td></tr>
+<tr><td class="tb">Баспа қызметі</td><td>б.т.</td><td>394,5</td><td>135,5</td><td class="tb">144,05</td><td class="tg">106</td><td>186,5</td><td class="tb">200,5</td><td class="tg">107</td></tr>
+</tbody></table>`},
+  4:{tag:'ЕСЕП 04',title:'ІІ тоқсандағы әдебиет берілімі',
+  html:`<table class="dt"><thead><tr><th>Бөлімше</th><th>Жоспар</th><th>Есеп</th><th>Кітаптар</th><th>Электронды</th><th>Газеттер</th><th>Журналдар</th><th>Басқа</th><th>Қазақша</th></tr></thead><tbody>
+<tr><td>Қазақстан кітаптары</td><td>120 000</td><td class="tb">122 476</td><td>122 385</td><td>—</td><td>—</td><td>—</td><td>91</td><td class="tg">99 207</td></tr>
+<tr><td>Әлем әдебиеті</td><td>101 650</td><t</td><td class="tb">101 650</td><td>101 525</td><td>19</td><td>4</td><td>17</td><td>85</td><td>—</td></tr>
+<tr><td>Анықтамалық-ақпараттық</td><td>26 875</td><td class="tb">27 166</td><td>11 123</td><td>195</td><td>8 347</td><td>7 376</td><td>—</td><td class="tg">14 785</td></tr>
+<tr><td>Мерзімді басылымдар</td><td>245 000</td><td class="tb">266 589</td><td>—</td><td>—</td><td>219 860</td><td>46 729</td><td>—</td><td class="tg">195 717</td></tr>
+<tr><td>Өнер бөлімі</td><td>13 000</td><td class="tb">13 106</td><td>11 802</td><td>—</td><td>—</td><td>264</td><td>1 040</td><td class="tg">9 399</td></tr>
+<tr><td>Кітапханатану залы</td><td>11 360</td><td class="tb">11 360</td><td>4 575</td><td>—</td><td>—</td><td>6 785</td><td>—</td><td class="tg">2 485</td></tr>
+<tr><td>Диссертация бөлімі</td><td>8 800</td><td class="tb">8 853</td><td>8 464</td><td>—</td><td>—</td><td>—</td><td>389</td><td class="tg">6 850</td></tr>
+<tr><td>Сирек кітаптар</td><td>4 500</td><td class="tb">4 470</td><td>1 790</td><td>1 095</td><td>1 170</td><td>371</td><td>44</td><td class="tg">2 900</td></tr>
+<tr><td>Көрмелер және мәдени</td><td>1 800</td><td class="tb">3 784</td><td>2 192</td><td>28</td><td>195</td><td>393</td><td>927</td><td class="tg">2 938</td></tr>
+<tr class="tt"><td>БАРЛЫҒЫ</td><td>532 985</td><td>559 454</td><td>263 856</td><td>1 337</td><td>229 576</td><td>61 935</td><td>2 576</td><td>334 281</td></tr>
+</tbody></table>`},
+  6:{tag:'ЕСЕП 06',title:'ІІ тоқсандағы анықтамалық-ақпараттық қызмет (толық)',
+  html:`<table class="dt"><thead><tr><th>Бөлімше</th><th>ІІ тоқ.жоспар</th><th>Кеңестер</th><th>Тақырып.</th><th>Библ.нақт.</th><th>Мекенжайл.</th><th>Фактогр.</th><th>Библ.барл.</th><th>Ауызша</th><th>Жазбаша</th><th>ІІ тоқ.есеп</th></tr></thead><tbody>
+<tr><td>Қазақстан кітаптары</td><td>7500</td><td>2233</td><td>4714</td><td>211</td><td>212</td><td>205</td><td>5342</td><td>5342</td><td>—</td><td class="tb">7575</td></tr>
+<tr><td>Әлем әдебиеті</td><td>6000</td><td>3651</td><td>1801</td><td>—</td><td>—</td><td>548</td><td>2349</td><td>2349</td><td>—</td><td class="tb">6000</td></tr>
+<tr><td>Анықтамалық-ақпараттық</td><td>26575</td><td>24509</td><td>1952</td><td>58</td><td>42</td><td>36</td><td>2088</td><td>2041</td><td>47</td><td class="tb">26597</td></tr>
+<tr><td>Мерзімді басылымдар</td><td>2800</td><td>2075</td><td>235</td><td>228</td><td>178</td><td>805</td><td>1446</td><td>1445</td><td>1</td><td class="tb">3521</td></tr>
+<tr><td>Диссертация бөлімі</td><td>1500</td><td>398</td><td>959</td><td>138</td><td>3</td><td>3</td><td>1103</td><td>1103</td><td>—</td><td class="tb">1501</td></tr>
+<tr><td>Сирек кітаптар</td><td>246</td><td>10</td><td>109</td><td>67</td><td>58</td><td>1</td><td>235</td><td>231</td><td>4</td><td class="tb">245</td></tr>
+<tr><td>Оқырмандарды тіркеу</td><td>9900</td><td>9900</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="tb">9900</td></tr>
+<tr><td>Ұлттық библиография</td><td>9</td><td>3</td><td>2</td><td>3</td><td>2</td><td>4</td><td>11</td><td>2</td><td>9</td><td class="tb">14</td></tr>
+<tr class="tt"><td>БАРЛЫҒЫ</td><td>57110</td><td>44584</td><td>10377</td><td>705</td><td>532</td><td>1906</td><td>13520</td><td>13459</td><td>61</td><td>58104</td></tr>
+</tbody></table>`},
+  11:{tag:'ЕСЕП 11',title:'Түскен құжаттардың тіл бойынша бақылау көрсеткіштері',
+  html:`<table class="dt"><thead><tr><th>Құжат түрі</th><th>Қаз(ат.)</th><th>Қаз(дана)</th><th>Орыс(ат.)</th><th>Орыс(дана)</th><th>Шет(ат.)</th><th>Шет(дана)</th><th>Бар(ат.)</th><th>Бар(дана)</th></tr></thead><tbody>
+<tr><td>Кітаптар</td><td>646</td><td>1601</td><td>367</td><td>729</td><td>666</td><td>719</td><td class="tb">1679</td><td class="tb">3049</td></tr>
+<tr><td>Сандық кітаптар</td><td>5</td><td>5</td><td>148</td><td>148</td><td>125</td><td>125</td><td class="tb">278</td><td class="tb">278</td></tr>
+<tr><td>Журналдар</td><td>182</td><td>718</td><td>87</td><td>302</td><td>20</td><td>46</td><td class="tb">289</td><td class="tb">1066</td></tr>
+<tr><td>Газеттер</td><td>218</td><td>3674</td><td>152</td><td>2494</td><td>—</td><td>—</td><td class="tb">383</td><td class="tb">6377</td></tr>
+<tr><td>Диссертациялар</td><td>180</td><td>180</td><td>60</td><td>60</td><td>20</td><td>20</td><td class="tb">260</td><td class="tb">260</td></tr>
+<tr><td>CD-диссертациялар</td><td>100</td><td>100</td><td>180</td><td>180</td><td>20</td><td>20</td><td class="tb">300</td><td class="tb">300</td></tr>
+<tr><td>Авторефераттар</td><td>5</td><td>5</td><td>40</td><td>40</td><td>—</td><td>—</td><td class="tb">360</td><td class="tb">360</td></tr>
+<tr class="tt"><td>БАРЛЫҒЫ</td><td>1381</td><td>7319</td><td>1056</td><td>4299</td><td>851</td><td>930</td><td>3616</td><td>13154</td></tr>
+</tbody></table>`},
+  12:{tag:'ЕСЕП 12',title:'Қорды толықтыру бойынша бақылау көрсеткіштері',
+  html:`<table class="dt"><thead><tr><th>Түсу көздері</th><th>Жоспар</th><th>Есеп</th><th>Сомасы (тг.)</th><th>Мерзімді (тг.)</th></tr></thead><tbody>
+<tr><td colspan="5" style="background:rgba(200,255,0,0.08);font-weight:800;color:var(--green);padding:10px 14px">Отандық басылымдар</td></tr>
+<tr><td class="tm">Міндетті — кітаптар</td><td>675</td><td>830</td><td>1 345 985</td><td>—</td></tr>
+<tr><td class="tm">Жазылу — журналдар</td><td>270</td><td>272</td><td>—</td><td>596 102</td></tr>
+<tr><td class="tm">Сыйға — кітаптар</td><td>938</td><td>1433</td><td>2 415 435</td><td>—</td></tr>
+<tr class="tt"><td>Отандық барлығы:</td><td>10781</td><td>11430</td><td class="tg">4 035 440</td><td class="tg">671 439</td></tr>
+<tr><td colspan="5" style="background:rgba(165,180,252,0.1);font-weight:800;color:#A5B4FC;padding:10px 14px">ТМД елдерінің басылымдары</td></tr>
+<tr><td class="tm">Жазылу — журналдар</td><td>59</td><td>103</td><td>—</td><td>606 555</td></tr>
+<tr><td class="tm">Сыйға — кітаптар</td><td>75</td><td>65</td><td>51 740</td><td>—</td></tr>
+<tr class="tt"><td>ТМД барлығы:</td><td>761</td><td>794</td><td class="tg">55 440</td><td class="tg">649 533</td></tr>
+<tr><td colspan="5" style="background:rgba(255,100,120,0.08);font-weight:800;color:#FF9EB5;padding:10px 14px">Шетел басылымдары</td></tr>
+<tr><td class="tm">Сыйға — кітаптар</td><td>537</td><td>676</td><td>3 247 300</td><td>—</td></tr>
+<tr class="tt"><td>Шетел барлығы:</td><td>672</td><td>930</td><td class="tg">3 301 370</td><td class="tg">5 439</td></tr>
+<tr style="background:rgba(200,255,0,0.1)!important"><td colspan="3"><b style="color:var(--green)">ЖИЫНТЫҚ</b></td><td style="font-size:15px;font-weight:900;color:var(--green)">7 392 250 тг.</td><td style="font-weight:800;color:var(--green)">1 326 411 тг.</td></tr>
+</tbody></table>`}
+};
+
+let cur=null;
+function openModal(id){const m=mdata[id];if(!m)return;cur=m;document.getElementById('mTag').textContent=m.tag;document.getElementById('mTitle').textContent=m.title;document.getElementById('mBd').innerHTML=m.html;document.getElementById('mOv').classList.add('open');document.body.style.overflow='hidden';}
+function cMod(e){if(e&&e.target!==document.getElementById('mOv'))return;document.getElementById('mOv').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('mOv').classList.remove('open');document.body.style.overflow='';}});
+const WM='\n\n* Деректерді Laba платформасы ұсынады · ҚР Ұлттық кітапханасы';
+function dlPDF(){if(!cur)return;const b=new Blob([cur.title+WM],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Laba_'+cur.tag+'.pdf';a.click();}
+function dlCSV(){if(!cur)return;const b=new Blob(['\ufeff'+cur.title+WM],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Laba_'+cur.tag+'.csv';a.click();}
+document.getElementById('admToggle').addEventListener('click',()=>document.getElementById('admOv').classList.add('open'));
+function closeAdm(){document.getElementById('admOv').classList.remove('open');document.getElementById('aU').value='';document.getElementById('aP').value='';document.getElementById('aErr').style.display='none';}
+function aLogin(){if(document.getElementById('aU').value.trim()==='admin'&&document.getElementById('aP').value.trim()==='laba2026'){closeAdm();alert('Сәтті кірдіңіз!');}else document.getElementById('aErr').style.display='block';}
+document.getElementById('aP').addEventListener('keydown',e=>{if(e.key==='Enter')aLogin();});
+</script>
+</body>
+</html>
